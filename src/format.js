@@ -25,7 +25,7 @@ export const PALETTE = [
 export const colorHex = c => (PALETTE[c - 1] || {hex: '#7D8597'}).hex;
 export const colorName = c => (PALETTE[c - 1] || {name: '?'}).name;
 export const DIFFICULTY = ['Normal', 'Hard', 'Super hard'];
-export const MAX_TRAY = 5, PORTIONS = 4;
+export const MAX_TRAY = 5, MAX_TUBES = 4, PORTIONS = 4;
 
 const int = (v, d = 0) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : d; };
 const r2 = v => { const n = Number(v); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
@@ -197,7 +197,7 @@ export function check(lv) {
   const num = parseInt(String(lv.id).replace(/\D/g, ''), 10);
   if (lv.traySlots > 3) add('warn', `The tray starts with ${lv.traySlots} slots. The GDD allows 1 to 3 at the start (Extra Tray adds more).`);
   else if (lv.traySlots > 1 && num <= 10) add('warn', `The tray starts with ${lv.traySlots} slots. The GDD starts levels 1–10 with 1 slot.`);
-  if (lv.tubes.length > 5) add('warn', `${lv.tubes.length} tubes may not fit on a phone screen.`);
+  if (lv.tubes.length > MAX_TUBES) add('bad', `The level has ${lv.tubes.length} jam tubes. The GDD allows at most ${MAX_TUBES}.`);
   if (t.locked && t.nBottles - t.locked < Math.max(...lv.bottles.map(b => b.lock))) add('bad', 'A Locked Bottle counter is higher than the number of other bottles, so it can never open (GDD fail-safe case).');
   return out;
 }

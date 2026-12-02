@@ -79,5 +79,6 @@ import {pileIssues} from '../scripts/piles.mjs';
 describe('built-in levels are real piles', () => {
   it('no layer has more bottles than the one under it, and every upper bottle rests on one', () => {
     JSON.parse(RAW).levels.forEach(lv => expect(pileIssues(lv.bottles), lv.id).toEqual([]));
+    JSON.parse(RAW).levels.forEach(lv => expect(lv.tubes.length, lv.id).toBeLessThanOrEqual(4));
   });
 });

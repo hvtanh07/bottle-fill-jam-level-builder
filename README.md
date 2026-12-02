@@ -1,6 +1,6 @@
 # Bottle Fill Jam Level Builder
 
-A level builder for Bottle Fill Jam, built on the rules in the [Bottle Fill Jam GDD](https://hvtanh07.github.io/gdd-bottle-fill-jam/). 40 designed levels are built in. Each one is a different picture (house, mountain, castle, cake, turtle, owl, burger, trophy…) laid out as a real pile: a lower layer never has fewer bottles than the layer above it, and every upper bottle rests on bottles under it. Each level has one challenge picked first; levels 1–10 each add a new skill (pour, two tubes, covered bottles, digging with the tray, 3 layers, digging order, Hidden Jam, reading ahead, a mix, the first hard level). Difficulty follows a sawtooth: hard levels at 10, 15, 25, 35, super hard at 20, 30, 40, an easier level after each peak. Elements unlock in the GDD order: Hidden Jam (7), Locked Bottle (12), Blocked Jam Tube (17); boosters are introduced at Extra Tray (4), Shuffle (8), Remove (13). Levels 1–10 start with 1 tray slot, later levels with 1 to 3. All are solvable with the level's tray and no boosters.
+A level builder for Bottle Fill Jam, built on the rules in the [Bottle Fill Jam GDD](https://hvtanh07.github.io/gdd-bottle-fill-jam/). 40 designed levels are built in. Each one is a different picture (house, mountain, castle, cake, turtle, owl, burger, trophy…) laid out as a real pile: a lower layer never has fewer bottles than the layer above it, and every upper bottle rests on bottles under it. Each level has one challenge picked first; levels 1–10 each add a new skill (pour, two tubes, covered bottles, digging with the tray, 3 layers, digging order, Hidden Jam, reading ahead, a mix, the first hard level). Difficulty follows a sawtooth: hard levels at 10, 15, 25, 35, super hard at 20, 30, 40, an easier level after each peak. Elements unlock in the GDD order: Hidden Jam (7), Locked Bottle (12), Blocked Jam Tube (17); boosters are introduced at Extra Tray (4), Shuffle (8), Remove (13). Levels 1–10 start with 1 tray slot, later levels with 1 to 3. A level has at most 4 jam tubes. All are solvable with the level's tray and no boosters.
 
 **Tool:** https://hvtanh07.github.io/bottle-fill-jam-level-builder/
 
@@ -51,6 +51,7 @@ There is no game level file yet, so the tool defines one. It reads and writes th
 | --- | --- |
 | `difficulty` | 0 Normal, 1 Hard, 2 Super hard. |
 | `traySlots` | Waiting tray slots at the start, 1–5. The GDD starts levels 1–10 with 1 and later levels with 1 to 3; Extra Tray adds 1, up to 5. |
+| `tubes` | The jam tubes, left to right. At most 4 per level (the tool will not add a 5th, and Check flags a level with more). |
 | `tubes[].sets` | Jam sets of the tube, listed from the nozzle (bottom) up. One set = 4 portions of one color = one bottle. |
 | `tubes[].hidden` | Indexes into `sets` that are Hidden Jam. |
 | `blockedPairs[]` | Blocked Jam Tube: tubes `tube` and `tube + 1` take turns. `count` = bottles to send before they swap, `open` = 0 if the left tube starts open, 1 for the right. |

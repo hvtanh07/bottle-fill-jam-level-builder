@@ -171,7 +171,7 @@ export const SPECS = [
     B: () => art([pic('.###.', '#####', '##.##', '#####', '#####', '.#.#.'), pic('#..#', '#..#', '.##', '.##', '#..#'), pic('', '', '', 'L')]),
     skill: 'Khay 2 ô, bụng khóa',
     challenge: 'Khay 2 ô nhưng 8 màu và cặp ống: bụng chim cánh cụt 3 tầng có chai khóa ở giữa. Chuẩn bị cho trùm level 40.'},
-  {n: 40, band: [.02, .08], tries: 150, tier: 'super', tray: 1, shape: 'Chiếc cúp', kind: 'dome', colors: 8, tubes: 5, mix: .65, hidden: 10, locks: [5, 6], pair: 3,
+  {n: 40, band: [.02, .08], tries: 300, tier: 'super', tray: 1, shape: 'Chiếc cúp', kind: 'dome', colors: 8, tubes: 4, mix: .65, hidden: 10, locks: [5, 6], pair: 4,
     B: () => art([pic('########', '.######.', '..####..', '...##...', '...##...', '..####..', '.######.'), pic('.#.#.#', '..#.#', '...#', '', '', '..#.#'), pic('.#.##', '..##', '', '', '', '..L'), pic('', '..L')]),
     skill: 'Trùm: cúp 4 tầng',
     challenge: 'Trùm level 40: chiếc cúp 4 tầng, 47 chai, 8 màu, khay chỉ 1 ô, đủ cả 3 element. Tổng hợp mọi kỹ năng đã học.'}
