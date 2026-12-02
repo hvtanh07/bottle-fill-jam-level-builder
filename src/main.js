@@ -1,6 +1,6 @@
 import './style.css';
 import ORIGINAL from './data/levels.json';
-import {PALETTE, colorHex, colorName, DIFFICULTY, MAX_TRAY, normalize, blankLevel, serialize, serializeFile, compact, parseLevels, check, statusOf, tally, overlaps, autoZ, rng, shuffleArr} from './format.js';
+import {PALETTE, colorHex, colorName, DIFFICULTY, MAX_TRAY, MAX_TUBES, normalize, blankLevel, serialize, serializeFile, compact, parseLevels, check, statusOf, tally, overlaps, autoZ, rng, shuffleArr} from './format.js';
 import {ST, newGame, clone as cloneGame, tap, completeFill, settle, outcome, isFree, tappable, destination, extraTray, shuffle as shuffleBooster, removeBooster, revive, botChoice, estimate, solve, fewestSlots, generate, pilePositions, buildSets} from './engine.js';
 import {layout, viewBox, drawStatic, bottleSVG, boardXY, playXY, btTransform, btStyle, DEFS, CELL} from './render.js';
 import {shapeBottles} from './shapes.js';
@@ -478,9 +478,9 @@ function paneTubes() {
     </div><div class="btns"><button class="btn" type="button" data-pdel="${k}">Delete pair</button></div></div>`).join('');
   return `<h2>Jam tubes</h2>
   <p class="hint">Each set is 4 portions of one color and fills one bottle. Click a set on the machine to select it; keys 1–8 recolor it, <kbd>H</kbd> hides it, <kbd>Delete</kbd> removes it.</p>
-  <div class="btns"><button class="btn" type="button" id="tAdd">+ Tube</button><button class="btn" type="button" id="tMix">Mix set order</button></div>
+  <div class="btns"><button class="btn" type="button" id="tAdd"${lv.tubes.length >= MAX_TUBES ? ' disabled title="At most ' + MAX_TUBES + ' tubes per level (GDD)"' : ''}>+ Tube</button><button class="btn" type="button" id="tMix">Mix set order</button></div>
   <div class="elem"><b>Build jam sets from the bottles</b>
-    <div class="fields">${fld('Tubes', num('sbTubes', Math.max(1, lv.tubes.length), 1, 6))}${fld('Mix %', num('sbMix', prefs.sbMix ?? 30, 0, 100, 5))}</div>
+    <div class="fields">${fld('Tubes', num('sbTubes', Math.min(MAX_TUBES, Math.max(1, lv.tubes.length)), 1, MAX_TUBES))}${fld('Mix %', num('sbMix', prefs.sbMix ?? 30, 0, 100, 5))}</div>
     <div class="btns"><button class="btn primary" type="button" id="tSolvable">Build solvable sets</button><button class="btn" type="button" id="tBuild">Random sets</button></div>
     <p class="hint">Solvable: deals one set per bottle in an order the pile can be cleared in, mixes it by Mix %, and keeps the most mixed order the solver wins with ${lv.traySlots} tray slot${lv.traySlots === 1 ? '' : 's'}. Random: one set per bottle in any order. Both keep Hidden Jam positions where they still exist.</p>
     <div class="msg" id="sbMsg"></div></div>
@@ -518,7 +518,7 @@ function paneGen() {
   return `<h2>Generate</h2><p class="hint">Makes a random pile and jam order, then keeps it only if the solver can win it with the tray slots below. Replaces the bottles and tubes of this level (Undo brings them back).</p>
   <div class="fields">
     ${fld('Colors', num('gColors', g.colors, 1, 8))}${fld('Bottles per color', num('gPer', g.perColor, 1, 12))}
-    ${fld('Tubes', num('gTubes', g.tubes, 1, 6))}${fld('Tray slots', num('gTray', g.traySlots, 1, MAX_TRAY))}
+    ${fld('Tubes', num('gTubes', g.tubes, 1, MAX_TUBES))}${fld('Tray slots', num('gTray', g.traySlots, 1, MAX_TRAY))}
     ${fld('Pile shape', `<select id="gShape"><option value="pyramid"${g.shape === 'pyramid' ? ' selected' : ''}>Pyramid (half-offset layers)</option><option value="stack"${g.shape === 'stack' ? ' selected' : ''}>Stacks (layers right on top)</option><option value="rows"${g.shape === 'rows' ? ' selected' : ''}>One layer</option></select>`, 'full')}
     ${fld('Base columns', num('gCols', g.cols, 1, 10))}${fld('Base rows', num('gRows', g.rows, 1, 10))}
     ${fld('Hidden Jam sets', num('gHidden', g.hidden, 0, 30))}${fld('Locked Bottles', num('gLocked', g.locked, 0, 10))}
@@ -622,7 +622,7 @@ $('#pane').addEventListener('change', e => {
 });
 function readGen() {
   const g = genOpt, n = id => +($('#' + id).value) || 0;
-  g.colors = Math.min(8, Math.max(1, n('gColors'))); g.perColor = Math.max(1, n('gPer')); g.tubes = Math.min(6, Math.max(1, n('gTubes'))); g.traySlots = Math.min(MAX_TRAY, Math.max(1, n('gTray')));
+  g.colors = Math.min(8, Math.max(1, n('gColors'))); g.perColor = Math.max(1, n('gPer')); g.tubes = Math.min(MAX_TUBES, Math.max(1, n('gTubes'))); g.traySlots = Math.min(MAX_TRAY, Math.max(1, n('gTray')));
   g.shape = $('#gShape').value; g.cols = Math.max(1, n('gCols')); g.rows = Math.max(1, n('gRows')); g.hidden = Math.max(0, n('gHidden')); g.locked = Math.max(0, n('gLocked'));
   g.lockCount = Math.max(1, n('gLockN')); g.seed = Math.max(1, n('gSeed')); g.pair = $('#gPair').checked; g.pairCount = Math.max(1, n('gPairN'));
   g.minRate = Math.min(100, Math.max(0, n('gMin'))); g.maxRate = Math.min(100, Math.max(g.minRate, n('gMax'))); savePrefs();
@@ -644,18 +644,18 @@ $('#pane').addEventListener('click', e => {
   if (b.id === 'goPlay') return setMode('play');
   if (d.bottle !== undefined) { clearSel(); sel.bottles.add(+d.bottle); renderEdit(); return; }
   if (d.tube !== undefined && b.tagName === 'LI') { clearSel(); sel.tube = +d.tube; renderEdit(); return; }
-  if (b.id === 'tAdd') return edit(l => { l.tubes.push({sets: [], hidden: []}); });
+  if (b.id === 'tAdd') { if (lv.tubes.length >= MAX_TUBES) return; return edit(l => { l.tubes.push({sets: [], hidden: []}); }); }
   if (d.tadd !== undefined) return edit(l => { l.tubes[+d.tadd].sets.push(prefs.color); });
   if (d.tdel !== undefined) return edit(l => { const t = +d.tdel; l.tubes.splice(t, 1); l.blockedPairs = l.blockedPairs.filter(p => p.tube !== t && p.tube + 1 !== t).map(p => ({...p, tube: p.tube > t ? p.tube - 1 : p.tube})); clearSel(); });
   if (d.tmv !== undefined) { const [t, k] = d.tmv.split(':').map(Number), j = t + k; if (j < 0 || j >= lv.tubes.length) return; return edit(l => { [l.tubes[t], l.tubes[j]] = [l.tubes[j], l.tubes[t]]; sel.tube = j; sel.set = null; }); }
   if (d.setmv !== undefined) { const [t, k, dd] = d.setmv.split(':').map(Number); return edit(l => { if (moveSet(l, t, k, dd)) sel.set = {t, k: k + dd}; }); }
   if (d.setdel !== undefined) { const [t, k] = d.setdel.split(':').map(Number); return edit(l => removeSet(l, t, k)); }
   if (b.id === 'tBuild') return edit(l => {
-    const r = rng(Math.floor(Math.random() * 1e9)), colors = shuffleArr(l.bottles.map(x => x.color), r), n = Math.max(1, +$('#sbTubes').value | 0 || l.tubes.length);
+    const r = rng(Math.floor(Math.random() * 1e9)), colors = shuffleArr(l.bottles.map(x => x.color), r), n = Math.min(MAX_TUBES, Math.max(1, +$('#sbTubes').value | 0 || l.tubes.length));
     l.tubes = Array.from({length: n}, () => ({sets: [], hidden: []})); colors.forEach((c, k) => l.tubes[k % n].sets.push(c));
   });
   if (b.id === 'tSolvable') {
-    const T = Math.max(1, +$('#sbTubes').value | 0), mix = Math.min(100, Math.max(0, +$('#sbMix').value || 0)); prefs.sbMix = mix; savePrefs();
+    const T = Math.min(MAX_TUBES, Math.max(1, +$('#sbTubes').value | 0)), mix = Math.min(100, Math.max(0, +$('#sbMix').value || 0)); prefs.sbMix = mix; savePrefs();
     $('#sbMsg').className = 'msg'; $('#sbMsg').textContent = 'Working…';
     setTimeout(() => {
       const r = buildSets(L(), {tubes: T, mix: mix / 100, seed: 1 + Math.floor(Math.random() * 1e9)});
